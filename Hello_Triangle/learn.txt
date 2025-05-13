@@ -1,0 +1,161 @@
+opengl 3.2 까지는 fixed function pipeline을 사용, but 비효율적이고 안의 시스템을 볼 수가 없어 비효울적이라고 판단 -> 세부화시킬려고 함
+
+-> core profile 사용
+
+state machine -> 상태 : opengl context
+
+OpenGL을 사용할 때는 여러 옵션을 설정하고 버퍼를 조작하면서 컨텍스트를 변경합니다. 예를 들어, 삼각형 대신 선을 그리려면 컨텍스트의 변수를 변경하여 OpenGL이 선을 그리도록 설정합니다. 이처럼 OpenGL에서는 상태를 변경하는 함수와 상태에 기반하여 작업을 수행하는 함수가 있으며, OpenGL을 하나의 큰 상태 머신으로 이해하면 더 쉽게 기능을 이해할 수 있습니다.
+
+, 이를 컨텍스트에 바인딩한 후 옵션을 설정하고, 다시 기본 상태로 되돌리는 과정을 따릅니다. 이 객체 시스템 덕분에 여러 개의 객체를 정의하고, 필요한 때에 해당 객체를 바인딩하여 사용 가능합니다.
+
+opengl : api
+glfw : 윈도우 그래픽 창 띄우기
+
+. OpenGL은 단순히 표준/명세일 뿐이므로, 이를 구현하여 특정 그래픽 카드에서 지원하는 드라이버로 만드는 것은 드라이버 제조사의 몫입니다.
+
+여러 버전의 OpenGL 드라이버가 존재하기 때문에, 대부분의 함수들의 위치는 컴파일 시간에 알 수 없으며, 실행 시간에 쿼리하여 얻어와야 합니다. 즉, 개발자는 자신이 필요한 함수들의 위치를 찾아 함수 포인터에 저장해 두어 나중에 사용할 수 있어야 합니다. 이러한 함수 위치를 조회하는 작업은 운영 체제에 따라 다릅니다. 예를 들어, Windows에서는 다음과 같은 방식으로 처리됩니다:
+
+GLAD는 OpenGL의 이러한 복잡한 작업을 자동으로 처리해주는 로더입니다.
+
+어떤 값으로 렌더링 되기를 원하는지를 지정 -> primitives 라고 한다.
+
+geometry shader -> 정점 모음을 입력으로 받아 새로운 정점을 방출하여 다른 도형을 생성할 수 있는 기능
+
+vertex shader : 메모리에서 지정된 만큼의 버텍스를 처리
+-> 버텍스 버퍼 오브젝트 (VBO)를 이용하여 관리한다. -> GPU에 다수의 버텍스를 저장할 수 있다.
+
+CPU에서 그래픽카드로 보낼 때에는 되게 느려서 가능할 때마다 많은 데이터를 한번에 보내려고 한다.
+
+거의 즉시 버텍스에 접근할 수 있어서 용이함
+glGenBuffers 로 버퍼 ID 생성 가능
+
+GL_STREAM_DRAW: 데이터가 한 번 설정되며 GPU에서 많아야 몇 번만 사용됩니다.
+GL_STATIC_DRAW: 데이터가 한 번 설정되고 여러 번 사용됩니다.
+GL_DYNAMIC_DRAW: 데이터가 자주 변경되며 여러 번 사용됩니다.
+
+**GLSL(OpenGL Shading Language)**로 버텍스 셰이더를 작성하고, 이 셰이더를 컴파일하여 응용 프로그램에서 사용할 수 있게 만드는 것입니다. 아래는 아주 기본적인 GLSL 버텍스 셰이더의 소스 코드입니다
+
+vertex shader error check
+int  success;
+char infoLog[512];
+glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
+if(!success)
+{
+    glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
+    std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+}
+
+연결 방식을 알려줄 예정
+
+
+  // Set GLFW error callback
+  (void)glfwSetErrorCallback(glfw::ErrorCallback);
+
+  // Initialize GLFW
+  if (!glfwInit()) {
+    std::cerr << "glfwInit failed" << std::endl;
+    return 1;
+  }
+
+  // Configure window hints
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
+  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE); // 구버전 사용 안함
+  glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
+
+  // Initialize window
+  GLFWwindow* window = glfwCreateWindow(1280, 720, "Hello_Triangle", nullptr, nullptr);
+
+  // monitor 식별 -> 핸들로 참조 (듀얼 모니터 처리) + 독립된 모니터인지 확인
+
+  if (!window) {
+    std::cerr << "glfwCreateWindow failed" << std::endl;
+    glfwTerminate();
+    return 1;
+  }
+
+  glfwMakeContextCurrent(window);
+
+  // Set remaining GLFW callbacks
+  (void)glfwSetCursorPosCallback(window, glfw::CursorPosCallback);
+  (void)glfwSetFramebufferSizeCallback(window, glfw::FramebufferSizeCallback);
+  (void)glfwSetKeyCallback(window, glfw::KeyCallback);
+  (void)glfwSetMouseButtonCallback(window, glfw::MouseButtonCallback);
+  (void)glfwSetScrollCallback(window, glfw::ScrollCallback);
+
+  if(!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+    std::cerr << "gladLoadGL failed" << std::endl;
+    glfwDestroyWindow(window);
+    glfwTerminate();
+    return 1;
+  }
+
+  // Enable and set OpenGL debug message callback
+  glEnable(GL_DEBUG_OUTPUT);
+  glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+  glDebugMessageCallback(gl::DebugMessageCallback, nullptr);
+
+  float vertices[] = {
+    -0.5f, -0.5f, 0.0f,
+     0.5f, -0.5f, 0.0f,
+     0.0f,  0.5f, 0.0f
+  };
+
+  unsigned int VBO;
+  glGenBuffers(1, &VBO); // 생성할 버퍼 객체의 개수 버퍼 ID를 저장할 변수의 주소
+  glBindBuffer(GL_ARRAY_BUFFER, VBO);  // GL_ARRAY_BUFFER = 버텍스 저장
+  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+  unsigned int vertexShader;
+  vertexShader = glCreateShader(GL_VERTEX_SHADER);
+  glShaderSource(vertexShader, 1, &vertexShaderSource, NULL); // 문자열 길이 자동 게산
+
+  int  success;
+  char infoLog[512];
+  glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
+  if(!success)
+  {
+    glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
+    std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+  }
+
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+  glEnableVertexAttribArray(0);
+
+  glCompileShader(vertexShader);
+
+  unsigned int fragmentShader;
+  fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+  glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
+  glCompileShader(fragmentShader);
+
+  unsigned int shaderProgram;
+  shaderProgram = glCreateProgram();
+  glAttachShader(shaderProgram, vertexShader);
+  glAttachShader(shaderProgram, fragmentShader);
+  glLinkProgram(shaderProgram);
+
+  glUseProgram(shaderProgram);
+  glDeleteShader(vertexShader);
+  glDeleteShader(fragmentShader);
+
+  while (!glfwWindowShouldClose(window)) {
+    processInput(window);
+    // Handle events
+    glfwPollEvents();
+
+    // Update
+
+    // Render
+    glClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // Swap buffers
+    glfwSwapBuffers(window); // 완전히 교체 후 보내지니 안정적
+  }
+
+  // Cleanup
+  glfwDestroyWindow(window);
+  glfwTerminate();
+
+  return 0;
