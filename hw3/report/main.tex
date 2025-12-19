@@ -1,0 +1,205 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{setspace}
+
+\geometry{margin=1in}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    commentstyle=\color{teal},
+    stringstyle=\color{orange},
+    breaklines=true,
+    frame=single
+}
+
+\title{COSE436 Assignment 3 Report\\{\large Texture Mapping \& Hierarchical Models}}
+\author{2023320123 Geonho Park}
+\date{}
+
+\begin{document}
+\maketitle
+\onehalfspacing
+
+\section*{1. Texture Mapping (UV Construction)}
+Since the provided papercraft BMP textures do not contain any UV information, 
+each face of every cube (top, bottom, and four side faces) was manually unfolded 
+and aligned inside Blender's UV Editor.  
+Normalized UV coordinates were then extracted and inserted directly into the arrays  
+\texttt{blockUV}, \texttt{mobUV}, \texttt{headUV}, \texttt{bodyUV}, \texttt{armUV}, and \texttt{legUV}.
+
+Before writing the UV coordinates to the code, the texture atlas of each model 
+was carefully segmented inside Blender so that no two faces would overlap, 
+and so that their aspect ratios would match the mesh proportions used in OpenGL.
+This was particularly important for the papercraft characters, where each body part
+uses a different slice of the texture.
+
+\begin{center}
+\includegraphics[width=0.32\linewidth]{./image/grass.jpg}
+\includegraphics[width=0.32\linewidth]{./image/mob.jpg}
+\includegraphics[width=0.32\linewidth]{./image/steve.jpg}
+\end{center}
+
+Each papercraft component (head, torso, arms, legs) uses an individual UV region defined in \texttt{initUV()}.
+
+\section*{2. Model Structure (Code-Based Description)}
+A single class \texttt{BmpModel} handles texture loading, UV assignment, hierarchical modeling, 
+and animation. A humanoid model consists of five parts; Block and Mob modes use only one cube.
+
+Internally, the model uses OpenGL matrix stack operations to accumulate transformations 
+for each body part. A parent–child hierarchy ensures that a head rotation does not affect the torso, 
+but moving the torso implicitly moves all attached limbs.
+
+\subsection*{2.1 Part Definition}
+The \texttt{Part} struct represents the minimal self-contained description of a cube.
+The renderer does not store any mesh; instead, cubes are generated procedurally per frame
+and transformed by applying scaling, translation, and optional rotation.
+
+Each \texttt{Part} refers to a 6×4 UV array, corresponding to 6 faces (front/back/left/right/top/bottom),
+each with 4 vertices.
+
+\begin{lstlisting}[language=C++]
+struct Part {
+    Angel::vec3 offset;
+    Angel::vec3 size;
+    Angel::vec2 (*uv)[4];
+};
+\end{lstlisting}
+
+\subsection*{2.2 Texture Loading}
+The following function loads a BMP texture using a provided loader and uploads it to OpenGL.  
+Nearest-neighbor filtering is chosen to preserve the pixel-art feeling of the Minecraft-style texture.
+
+The texture is bound only once during initialization; rendering later only performs a simple \texttt{glBindTexture}.
+
+\begin{lstlisting}[language=C++]
+void loadTexture(const char* path) {
+    uchar4* dst = nullptr;
+    int w, h;
+    LoadBMPFile(&dst, &w, &h, path);
+    glGenTextures(1, &tex);
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glTexParameteri(GL_TEXTURE_2D,
+        GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,w,h,0,
+        GL_RGBA,GL_UNSIGNED_BYTE,dst);
+    free(dst);
+}
+\end{lstlisting}
+
+\subsection*{2.3 Hierarchical Rendering}
+The following function demonstrates the hierarchical transformation workflow:
+1) move to the part's base offset,  
+2) translate to the local pivot (center of the cube),  
+3) apply rotations,  
+4) translate back,  
+5) scale the unit cube mesh to the part dimensions.
+
+This procedural approach avoids storing any mesh files and keeps the entire system extremely lightweight.
+
+\begin{lstlisting}[language=C++]
+void drawPart(const Part& p, float rx, float ry, float rz) {
+    glPushMatrix();
+    glTranslatef(p.offset.x, p.offset.y, p.offset.z);
+    glTranslatef(0, p.size.y * 0.5f, 0);
+    if (ry) glRotatef(ry,0,1,0);
+    if (rx) glRotatef(rx,1,0,0);
+    glTranslatef(0, -p.size.y * 0.5f, 0);
+    glScalef(p.size.x,p.size.y,p.size.z);
+    drawUnitCube(p.uv);
+    glPopMatrix();
+}
+\end{lstlisting}
+
+\subsection*{2.4 Cube Rendering}
+A cube is rendered using OpenGL immediate mode.  
+Each face fetches its UV coordinates from the table generated during initialization.
+Although immediate mode is deprecated in modern OpenGL, it is well suited for this assignment,
+where simplicity and transformation visibility matters more than performance.
+
+\begin{lstlisting}[language=C++]
+static void drawUnitCube(const Angel::vec2 uv[6][4]) {
+    glBegin(GL_QUADS);
+    glTexCoord2f(uv[0][0].x,uv[0][0].y); 
+    glVertex3f(-0.5,-0.5,0.5);
+    glTexCoord2f(uv[0][1].x,uv[0][1].y); 
+    glVertex3f(0.5,-0.5,0.5);
+    glTexCoord2f(uv[0][2].x,uv[0][2].y); 
+    glVertex3f(0.5,0.5,0.5);
+    glTexCoord2f(uv[0][3].x,uv[0][3].y); 
+    glVertex3f(-0.5,0.5,0.5);
+    glEnd();
+}
+\end{lstlisting}
+
+\section*{3. Animation}
+Animations are implemented inside \texttt{idle()} by modifying joint rotations only.  
+Different motion patterns (walking, jumping, circular orbit motion) are driven by sine functions.
+
+Rotations are applied directly to the limb parameters stored in each \texttt{BmpModel} 
+instance, making the behavior frame-dependent and continuous.
+
+\begin{lstlisting}[language=C++]
+modelPapercraft1->rightArmRotX = -60 + sin(t*0.2)*60;
+gJumpOffset = fabs(sin(t*0.06))*2.0;
+modelPapercraft3->bodyRotY = (gCircleAngle * 180/M_PI) - 90;
+\end{lstlisting}
+
+\section*{4. Scene Generation}
+The terrain is built by instancing many \texttt{BmpModel(Block)} units:
+
+The following double loop places grass tiles in a 2D grid,
+each functioning as an independent textured cube.
+This creates a voxel-style ground surface consistent with Minecraft's design.
+
+\begin{lstlisting}[language=C++]
+for (int x=-N; x<=N; ++x)
+for (int z=-N; z<=N; ++z)
+    gGroundTiles.push_back(
+        new BmpModel(vec3(x,-0.5,z),
+        "../grass.bmp", Block));
+\end{lstlisting}
+
+Stone and grass layers form walls and elevated structures.  
+Three papercraft models and one mob are placed at fixed positions.
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{./image/minecraft.jpg}
+\end{center}
+
+\section*{5. Camera Control (Trackball)}
+Yaw, pitch, and zoom are controlled using mouse dragging:
+
+The left mouse drag updates yaw and pitch using delta mouse movement,
+while the right mouse drag modifies the camera's distance to the origin.
+
+\begin{lstlisting}[language=C++]
+if (gLeftDown) {
+    gYaw   -= dx * 0.01f;
+    gPitch += dy * 0.01f;
+}
+if (gRightDown) {
+    gCamDist += dy * 0.1f;
+}
+\end{lstlisting}
+
+The final camera position is computed by spherical coordinates:
+
+\begin{lstlisting}[language=C++]
+float cx = gCamDist * cos(gPitch) * sin(gYaw);
+float cy = gCamDist * sin(gPitch);
+float cz = gCamDist * cos(gPitch) * cos(gYaw);
+gluLookAt(cx,cy,cz, 0,0,0, 0,1,0);
+\end{lstlisting}
+
+\section*{6. Result}
+The final implementation integrates manually constructed UV maps, 
+a fully hierarchical humanoid model, motion animation, terrain generation, 
+and a trackball-controlled camera within a single OpenGL pipeline.  
+The modular nature of \texttt{BmpModel} makes it straightforward to extend
+the system with new character types or additional objects in the scene.
+
+\end{document}

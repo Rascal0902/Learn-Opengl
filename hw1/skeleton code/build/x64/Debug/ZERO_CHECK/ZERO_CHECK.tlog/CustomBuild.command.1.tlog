@@ -1,0 +1,10 @@
+^C:\USERS\USER\DESKTOP\CODESPACE\INTERACTIVE\HW1\SKELETON CODE\BUILD\CMAKEFILES\54CA81680CE2DE1FB725C1F5ABF4720F\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/USER/Desktop/codespace/interactive/hw1/skeleton code" "-BC:/Users/USER/Desktop/codespace/interactive/hw1/skeleton code/build" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/USER/Desktop/codespace/interactive/hw1/skeleton code/build/HelloGL.sln"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

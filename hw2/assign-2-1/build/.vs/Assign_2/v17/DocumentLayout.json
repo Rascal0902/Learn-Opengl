@@ -1,0 +1,84 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\build\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{0B5720A8-8BA6-3F62-BC76-DE24DF38E4B4}|assign_2.vcxproj|C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\gshader.geom||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0B5720A8-8BA6-3F62-BC76-DE24DF38E4B4}|assign_2.vcxproj|C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\pshader.frag||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0B5720A8-8BA6-3F62-BC76-DE24DF38E4B4}|assign_2.vcxproj|C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\main.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0B5720A8-8BA6-3F62-BC76-DE24DF38E4B4}|assign_2.vcxproj|C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\vshader.vert||{8B382828-6202-11D1-8870-0000F87579D2}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "gshader.geom",
+              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\gshader.geom",
+              "RelativeDocumentMoniker": "..\\gshader.geom",
+              "ToolTip": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\gshader.geom",
+              "RelativeToolTip": "..\\gshader.geom",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAABIAAAAYAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-10-27T03:37:29.805Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "pshader.frag",
+              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\pshader.frag",
+              "RelativeDocumentMoniker": "..\\pshader.frag",
+              "ToolTip": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\pshader.frag",
+              "RelativeToolTip": "..\\pshader.frag",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAAUAAAAYAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-10-27T03:37:23.855Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "vshader.vert",
+              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\vshader.vert",
+              "RelativeDocumentMoniker": "..\\vshader.vert",
+              "ToolTip": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\vshader.vert",
+              "RelativeToolTip": "..\\vshader.vert",
+              "ViewState": "AQIAAAAAAAAAAAAAAAAAAA8AAAAEAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2025-10-27T03:37:10.737Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "main.cpp",
+              "DocumentMoniker": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\main.cpp",
+              "RelativeDocumentMoniker": "..\\main.cpp",
+              "ToolTip": "C:\\Users\\USER\\Desktop\\codespace\\interactive\\hw2\\assign-2-1\\main.cpp",
+              "RelativeToolTip": "..\\main.cpp",
+              "ViewState": "AQIAAHIAAAAAAAAAAAAAAPsAAAAUAAAA",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2025-10-27T02:49:25.765Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+^C:\USERS\USER\DESKTOP\CODESPACE\INTERACTIVE\HW3\ASSIGN-3\BUILD\CMAKEFILES\3320B6D4B31E6EA3C2ECCCBA3FC68AF4\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/USER/Desktop/codespace/interactive/hw3/assign-3 -BC:/Users/USER/Desktop/codespace/interactive/hw3/assign-3/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/USER/Desktop/codespace/interactive/hw3/assign-3/build/Assign_3.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
